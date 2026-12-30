@@ -180,24 +180,12 @@
     <div class="header">
       <div>
         <h1 class="title">🤖 मेरा AI एजेंट v2.4</h1>
-        <p class="subtitle">कमांड-आधारित • ऑल-सर्च • तुरंत AI • Webhook सिग्नल</p>
+        <p class="subtitle">कमांड-आधारित • बिना API Key • YouTube / ऐप्स / Webhook</p>
       </div>
       <button id="toggleSettingsBtn" class="btn-secondary" type="button">⚙️ सेटिंग्स</button>
     </div>
 
     <div id="settingsPanel" class="panel">
-      <label>
-        AI API Endpoint:
-        <input id="apiEndpoint" type="text" value="https://api.groq.com/openai/v1/chat/completions" />
-      </label>
-      <label>
-        API Key (फ़ोन में ही सुरक्षित रहेगी):
-        <input id="apiKey" type="password" placeholder="अपनी API Key यहाँ पेस्ट करें" />
-      </label>
-      <label>
-        Model Name:
-        <input id="modelName" type="text" value="llama-3.3-70b-versatile" />
-      </label>
       <label>
         Mobile Automation Webhook URL (बैकग्राउंड/ऑटोमेशन के लिए):
         <input id="webhookUrl" type="text" placeholder="https://trigger.macrodroid.com/..." />
@@ -206,11 +194,11 @@
     </div>
 
     <div id="chatBox" class="chat-box">
-      <div class="msg bot">नमस्ते! v2.4 तैयार है।
+      <div class="msg bot">नमस्ते! v2.4 (बिना API Key) तैयार है।
 • आपके कमांड के बिना अपने-आप कुछ भी सर्च या ओपन नहीं होगा।
-• YouTube या Play Store पर जो भी गेम/नाम/शब्द बोलेंगे या लिखेंगे, वही सर्च होगा।
-• सवाल या कोडिंग पूछने पर तुरंत AI जवाब मिलेगा, और Webhook जुड़ने पर बैकग्राउंड ऑटोमेशन को सिग्नल भेजा जाएगा।
-• जांच के लिए "स्टेटस जांचो" लिख या बोल सकते हैं।</div>
+• "YouTube खोलो", "Instagram खोलो", "Facebook खोलो", "Play Store खोलो", "WhatsApp खोलो", "Google खोलो", "Google Maps खोलो"
+• YouTube या Play Store पर जो भी बोलेंगे या लिखेंगे, वही सर्च होगा।
+• जांच के लिए "स्टेटस जांचो" बोल या लिख सकते हैं।</div>
     </div>
 
     <div id="statusBar" class="status-bar">तैयार हूँ (कमांड की प्रतीक्षा में)...</div>
@@ -221,25 +209,16 @@
     </div>
 
     <div class="input-row">
-      <input id="textInput" type="text" placeholder="यहाँ कमांड लिखें या सवाल पूछें..." />
+      <input id="textInput" type="text" placeholder="यहाँ कमांड लिखें (जैसे: YouTube खोलो, Instagram खोलो)..." />
       <button id="sendBtn" class="btn-primary" type="button">भेजें</button>
     </div>
 
-    <p class="hint">नोट: ब्राउज़र सुरक्षा के कारण फ़ोन के अंदरूनी सिस्टम/होम स्क्रीन का सीधा कंट्रोल Webhook (MacroDroid/Tasker) के ज़रिए ही काम करता है।</p>
+    <p class="hint">सुझाव: लिंक न खुले तो ब्राउज़र में पॉप-अप/नए टैब की अनुमति दें और पेज रिफ़्रेश करें।</p>
   </div>
   <script>
-    const STORAGE_KEY = "my_voice_agent_settings_v2_4";
-    const LEGACY_KEYS = [
-      "my_voice_agent_settings_v2_3",
-      "my_voice_agent_settings_v2_2",
-      "my_voice_agent_settings_v2_1",
-      "my_voice_agent_settings"
-    ];
+    const STORAGE_KEY = "my_voice_agent_settings_v2_4_nokey";
 
     const defaults = {
-      apiEndpoint: "https://api.groq.com/openai/v1/chat/completions",
-      apiKey: "",
-      modelName: "llama-3.3-70b-versatile",
       webhookUrl: ""
     };
 
@@ -247,10 +226,6 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) return { ...defaults, ...JSON.parse(raw) };
-        for (const k of LEGACY_KEYS) {
-          const oldRaw = localStorage.getItem(k);
-          if (oldRaw) return { ...defaults, ...JSON.parse(oldRaw) };
-        }
       } catch (e) {}
       return { ...defaults };
     }
@@ -259,9 +234,6 @@
 
     const toggleSettingsBtn = document.getElementById("toggleSettingsBtn");
     const settingsPanel = document.getElementById("settingsPanel");
-    const apiEndpointInput = document.getElementById("apiEndpoint");
-    const apiKeyInput = document.getElementById("apiKey");
-    const modelNameInput = document.getElementById("modelName");
     const webhookUrlInput = document.getElementById("webhookUrl");
     const saveSettingsBtn = document.getElementById("saveSettingsBtn");
     const chatBox = document.getElementById("chatBox");
@@ -272,9 +244,6 @@
     const sendBtn = document.getElementById("sendBtn");
 
     function syncInputs() {
-      apiEndpointInput.value = settings.apiEndpoint || defaults.apiEndpoint;
-      apiKeyInput.value = settings.apiKey || "";
-      modelNameInput.value = settings.modelName || defaults.modelName;
       webhookUrlInput.value = settings.webhookUrl || "";
     }
     syncInputs();
@@ -301,6 +270,13 @@
       } catch (e) {}
     }
 
+    function openTargetUrl(url) {
+      const win = window.open(url, "_blank", "noopener,noreferrer");
+      if (!win) {
+        window.location.href = url;
+      }
+    }
+
     stopSpeakBtn.addEventListener("click", () => {
       try {
         if ("speechSynthesis" in window) window.speechSynthesis.cancel();
@@ -314,9 +290,6 @@
 
     saveSettingsBtn.addEventListener("click", () => {
       settings = {
-        apiEndpoint: (apiEndpointInput.value || defaults.apiEndpoint).trim(),
-        apiKey: (apiKeyInput.value || "").trim(),
-        modelName: (modelNameInput.value || defaults.modelName).trim(),
         webhookUrl: (webhookUrlInput.value || "").trim()
       };
       try {
@@ -374,13 +347,11 @@
       const text = rawText.trim();
       const lower = text.toLowerCase();
 
-      if (/(स्टेटस|status|जांच|check)/i.test(lower) && /(कनेक्शन|api|webhook|सिस्टम|सेटिंग|सब)/i.test(lower)) {
-        const hasKey = Boolean((settings.apiKey || "").trim());
+      if (/(स्टेटस|status|जांच|check)/i.test(lower)) {
         const hasWebhook = Boolean((settings.webhookUrl || "").trim());
         const diag =
-          `जांच रिपोर्ट (v2.4):\n` +
-          `• API Key: ${hasKey ? "सेट है" : "सेट नहीं है"}\n` +
-          `• Model: ${settings.modelName || defaults.modelName}\n` +
+          `जांच रिपोर्ट (v2.4 — बिना API Key):\n` +
+          `• API Key: हटाई गई (आवश्यक नहीं)\n` +
           `• Webhook (बैकग्राउंड सिग्नल): ${hasWebhook ? "जुड़ा है" : "सेट नहीं है"}`;
         addMsg(diag, "bot");
         speak("जांच रिपोर्ट स्क्रीन पर दिख रही है।");
@@ -394,7 +365,7 @@
         addMsg(reply, "bot");
         speak(reply);
         triggerWebhookIfConfigured(text, "youtube_search", ytQuery);
-        window.open(url, "_blank", "noopener,noreferrer");
+        openTargetUrl(url);
         return true;
       }
 
@@ -405,70 +376,70 @@
         addMsg(reply, "bot");
         speak(reply);
         triggerWebhookIfConfigured(text, "playstore_search", psQuery);
-        window.open(url, "_blank", "noopener,noreferrer");
+        openTargetUrl(url);
         return true;
       }
 
-      if (/youtube|यूट्यूब|यूटूब/i.test(lower) && /(खोलो|ओपन|open|चलाओ)/i.test(lower)) {
+      if (/youtube|यूट्यूब|यूटूब/i.test(lower) && /(खोलो|ओपन|open|चलाओ|करो)/i.test(lower)) {
         const reply = "YouTube खोल रहा हूँ।";
         addMsg(reply, "bot");
         speak(reply);
         triggerWebhookIfConfigured(text, "open_youtube", "");
-        window.open("https://www.youtube.com", "_blank", "noopener,noreferrer");
+        openTargetUrl("https://www.youtube.com");
         return true;
       }
 
-      if (/play\s*store|प्ले\s*स्टोर|प्लेस्टोर/i.test(lower) && /(खोलो|ओपन|open)/i.test(lower)) {
+      if (/play\s*store|प्ले\s*स्टोर|प्लेस्टोर/i.test(lower) && /(खोलो|ओपन|open|करो)/i.test(lower)) {
         const reply = "Play Store खोल रहा हूँ।";
         addMsg(reply, "bot");
         speak(reply);
         triggerWebhookIfConfigured(text, "open_playstore", "");
-        window.open("https://play.google.com/store", "_blank", "noopener,noreferrer");
+        openTargetUrl("https://play.google.com/store");
         return true;
       }
 
-      if (/instagram|इंस्टाग्राम|insta/i.test(lower) && /(खोलो|ओपन|open|चलाओ)/i.test(lower)) {
+      if (/instagram|इंस्टाग्राम|insta/i.test(lower) && /(खोलो|ओपन|open|चलाओ|करो)/i.test(lower)) {
         const reply = "Instagram खोल रहा हूँ।";
         addMsg(reply, "bot");
         speak(reply);
         triggerWebhookIfConfigured(text, "open_instagram", "");
-        window.open("https://www.instagram.com", "_blank", "noopener,noreferrer");
+        openTargetUrl("https://www.instagram.com");
         return true;
       }
 
-      if (/facebook|फेसबुक|फ़ेसबुक|fb/i.test(lower) && /(खोलो|ओपन|open|चलाओ)/i.test(lower)) {
+      if (/facebook|फेसबुक|फ़ेसबुक|fb/i.test(lower) && /(खोलो|ओपन|open|चलाओ|करो)/i.test(lower)) {
         const reply = "Facebook खोल रहा हूँ।";
         addMsg(reply, "bot");
         speak(reply);
         triggerWebhookIfConfigured(text, "open_facebook", "");
-        window.open("https://www.facebook.com", "_blank", "noopener,noreferrer");
+        openTargetUrl("https://www.facebook.com");
         return true;
       }
 
-      if (/whatsapp|व्हाट्सएप|वॉट्सएप/i.test(lower) && /(खोलो|ओपन|open|चलाओ)/i.test(lower)) {
+      if (/whatsapp|व्हाट्सएप|वॉट्सएप/i.test(lower) && /(खोलो|ओपन|open|चलाओ|करो)/i.test(lower)) {
         const reply = "WhatsApp खोल रहा हूँ।";
         addMsg(reply, "bot");
         speak(reply);
         triggerWebhookIfConfigured(text, "open_whatsapp", "");
-        window.open("https://web.whatsapp.com", "_blank", "noopener,noreferrer");
+        openTargetUrl("https://web.whatsapp.com");
         return true;
       }
 
-      if (/(google\s*maps|गूगल\s*मैप्स|मैप्स|maps)/i.test(lower) && /(खोलो|ओपन|open|दिखाओ)/i.test(lower)) {
+      if (/(google\s*maps|गूगल\s*मैप्स|मैप्स|maps)/i.test(lower) && /(खोलो|ओपन|open|दिखाओ|करो)/i.test(lower)) {
         const reply = "Google Maps खोल रहा हूँ।";
         addMsg(reply, "bot");
         speak(reply);
         triggerWebhookIfConfigured(text, "open_maps", "");
-        window.open("https://maps.google.com", "_blank", "noopener,noreferrer");
+        openTargetUrl("https://maps.google.com");
         return true;
       }
 
-      if (/google|गूगल/i.test(lower) && /(खोलो|ओपन|open)/i.test(lower)) {
+      if (/google|गूगल/i.test(lower) && /(खोलो|ओपन|open|करो)/i.test(lower)) {
         const reply = "Google खोल रहा हूँ।";
         addMsg(reply, "bot");
         speak(reply);
         triggerWebhookIfConfigured(text, "open_google", "");
-        window.open("https://www.google.com", "_blank", "noopener,noreferrer");
+        openTargetUrl("https://www.google.com");
         return true;
       }
 
@@ -480,66 +451,11 @@
         return true;
       }
 
+      const fallbackMsg =
+        "बिना API Key के यह मोड सिर्फ़ कमांड्स (YouTube, Instagram, Facebook, Play Store, WhatsApp, Google, Maps, सर्च या समय) चलाता है।";
+      addMsg(fallbackMsg, "bot");
+      setStatus("कमांड की प्रतीक्षा में...");
       return false;
-    }
-
-    async function askAI(promptText) {
-      const key = (settings.apiKey || "").trim();
-      const endpoint = (settings.apiEndpoint || defaults.apiEndpoint).trim();
-      const model = (settings.modelName || defaults.modelName).trim();
-
-      if (!key) {
-        const msg = "API Key सेट नहीं है। ऊपर '⚙️ सेटिंग्स' में अपनी API Key डालकर सेव करें।";
-        addMsg(msg, "bot");
-        speak(msg);
-        return;
-      }
-
-      setStatus("AI से तुरंत जवाब आ रहा है...");
-      try {
-        const res = await fetch(endpoint, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${key}`
-          },
-          body: JSON.stringify({
-            model: model,
-            messages: [
-              {
-                role: "system",
-                content: "आप एक तेज़, सटीक और मददगार AI असिस्टेंट हैं। उपयोगकर्ता जब तक कोई कमांड या सवाल न दे, तब तक अपने-आप कुछ न करें और उपयोगकर्ता के प्रश्न/निर्देश का स्पष्ट व उपयोगी उत्तर दें।"
-              },
-              { role: "user", content: promptText }
-            ],
-            temperature: 0.6
-          })
-        });
-
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          const detail = data?.error?.message || res.statusText || "अज्ञात API त्रुटि";
-          const errMsg = `API त्रुटि (${res.status}): ${detail}`;
-          addMsg(errMsg, "bot");
-          setStatus(errMsg);
-          return;
-        }
-
-        const answer = data?.choices?.[0]?.message?.content?.trim();
-        if (!answer) {
-          addMsg("API से खाली जवाब मिला। मॉडल का नाम जांचें।", "bot");
-          setStatus("खाली जवाब मिला।");
-          return;
-        }
-
-        addMsg(answer, "bot");
-        speak(answer);
-        setStatus("तैयार हूँ (कमांड की प्रतीक्षा में)...");
-      } catch (err) {
-        const netMsg = `नेटवर्क/कनेक्शन त्रुटि: ${err?.message || "कनेक्ट नहीं हो सका"}`;
-        addMsg(netMsg, "bot");
-        setStatus(netMsg);
-      }
     }
 
     async function handleInput(rawText) {
@@ -549,11 +465,7 @@
       addMsg(text, "user");
       textInput.value = "";
       triggerWebhookIfConfigured(text, "input", "");
-
-      const handledLocally = handleCommand(text);
-      if (!handledLocally) {
-        await askAI(text);
-      }
+      handleCommand(text);
     }
 
     sendBtn.addEventListener("click", () => handleInput(textInput.value));
