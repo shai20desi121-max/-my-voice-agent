@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>मेरा AI वॉइस एजेंट</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; padding: 20px; min-height: 100vh;
+      background: #0f172a; color: #f8fafc;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    }
+    .header { text-align: center; margin-top: 10px; }
+    .header h1 { margin: 0; font-size: 1.5rem; color: #38bdf8; }
+    .header p { margin: 6px 0 0; font-size: 0.9rem; color: #94a3b8; }
+
+    #chat-box {
+      width: 100%; max-width: 500px; flex: 1;
+      margin: 20px 0; padding: 15px;
+      background: #1e293b; border-radius: 16px;
+      overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+      min-height: 300px; max-height: 55vh;
+    }
+    .msg { padding: 10px 14px; border-radius: 12px; max-width: 85%; line-height: 1.4; font-size: 0.95rem; }
+    .user { align-self: flex-end; background: #0284c7; color: #fff; }
+    .bot { align-self: flex-start; background: #334155; color: #f1f5f9; }
+
+    .controls {
+      width: 100%; max-width: 500px;
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+    }
+    #mic-btn {
+      width: 72px; height: 72px; border-radius: 50%; border: none;
+      background: #38bdf8; color: #0f172a; font-size: 1.8rem;
+      cursor: pointer; box-shadow: 0 0 20px rgba(56, 189, 248, 0.4);
+      transition: transform 0.2s, background 0.2s;
+    }
+    #mic-btn.listening { background: #ef4444; color: #fff; transform: scale(1.08); }
+    .input-row { width: 100%; display: flex; gap: 8px; }
+    input {
+      flex: 1; padding: 12px; border-radius: 10px; border: 1px solid #334155;
+      background: #1e293b; color: #fff; font-size: 0.95rem;
+    }
+    button.send-btn {
+      padding: 12px 18px; border-radius: 10px; border: none;
+      background: #22c55e; color: #0f172a; font-weight: bold; cursor: pointer;
+    }
+    #status { font-size: 0.85rem; color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🤖 मेरा AI एजेंट</h1>
+    <p>माइक दबाएं या टाइप करें (हिंदी / English)</p>
+  </div>
+
+  <div id="chat-box">
+    <div class="msg bot">नमस्ते! मैं आपका वेब वॉइस एजेंट हूँ। मुझसे समय पूछें, या YouTube/Google खोलने को कहें।</div>
+  </div>
+
+  <div class="controls">
+    <div id="status">तैयार हूँ...</div>
+    <button id="mic-btn" title="बोलकर पूछें">🎤</button>
+    <div class="input-row">
+      <input type="text" id="text-input" placeholder="यहाँ लिखकर आदेश दें..." />
+      <button class="send-btn" id="send-btn">भेजें</button>
+    </div>
+  </div>
+
+  <script>
+    const chatBox = document.getElementById('chat-box');
+    const micBtn = document.getElementById('mic-btn');
+    const textInput = document.getElementById('text-input');
+    const sendBtn = document.getElementById('send-btn');
+    const statusText = document.getElementById('status');
+
+    function addMsg(text, sender) {
+      const div = document.createElement('div');
+      div.className = `msg ${sender}`;
+      div.textContent = text;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function speak(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'hi-IN';
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    function handleCommand(cmd) {
+      const lower = cmd.toLowerCase();
+      let reply = "";
+
+      if (lower.includes('समय') || lower.includes('time')) {
+        const now = new Date().toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit' });
+        reply = `अभी समय ${now} हुआ है।`;
+      } else if (lower.includes('youtube') || lower.includes('यूट्यूब')) {
+        reply = "YouTube खोल रहा हूँ...";
+        window.open('https://www.youtube.com', '_blank');
+      } else if (lower.includes('whatsapp') || lower.includes('व्हाट्सएप')) {
+        reply = "WhatsApp खोल रहा हूँ...";
+        window.open('https://web.whatsapp.com', '_blank');
+      } else if (lower.includes('सर्च') || lower.includes('search')) {
+        const query = cmd.replace(/सर्च करो|सर्च|search/gi, '').trim();
+        reply = `"${query || 'आपका सवाल'}" Google पर सर्च कर रहा हूँ...`;
+        window.open(`https://www.google.com/search?q=${encodeURIComponent(query)}`, '_blank');
+      } else {
+        reply = `आपने कहा: "${cmd}"। अगले स्टेप में हम इसमें Dify या फ्री AI API जोड़ेंगे ताकि यह हर सवाल का स्मार्ट जवाब दे सके!`;
+      }
+
+      addMsg(reply, 'bot');
+      speak(reply);
+    }
+
+    sendBtn.addEventListener('click', () => {
+      const val = textInput.value.trim();
+      if (!val) return;
+      addMsg(val, 'user');
+      textInput.value = '';
+      handleCommand(val);
+    });
+
+    textInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') sendBtn.click();
+    });
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'hi-IN';
+      recognition.interimResults = false;
+
+      micBtn.addEventListener('click', () => {
+        recognition.start();
+        micBtn.classList.add('listening');
+        statusText.textContent = "सुन रहा हूँ...";
+      });
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        addMsg(transcript, 'user');
+        handleCommand(transcript);
+      };
+
+      recognition.onend = () => {
+        micBtn.classList.remove('listening');
+        statusText.textContent = "तैयार हूँ...";
+      };
+
+      recognition.onerror = () => {
+        statusText.textContent = "माइक में दिक्कत आई, दोबारा कोशिश करें।";
+        micBtn.classList.remove('listening');
+      };
+    } else {
+      statusText.textContent = "आपके ब्राउज़र में वॉइस इनपुट सपोर्ट नहीं है, कृपया लिखकर पूछें।";
+      micBtn.disabled = true;
+    }
+  </script>
+</body>
+</html>
+ 
