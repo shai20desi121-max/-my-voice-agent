@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>मेरा AI वॉइस एजेंट v2</title>
+  <title>मेरा AI वॉइस एजेंट v2.1</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
@@ -31,7 +31,7 @@
     }
     #settings-panel.open { display: flex; }
     #settings-panel label { font-size: 0.82rem; color: #cbd5e1; display: block; margin-bottom: 4px; }
-    #settings-panel input, #settings-panel select {
+    #settings-panel input {
       width: 100%; padding: 9px; border-radius: 8px;
       border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-size: 0.88rem;
     }
@@ -86,16 +86,16 @@
 <body>
   <div class="header">
     <div>
-      <h1>🤖 मेरा AI एजेंट v2</h1>
-      <p>वॉइस + AI API + कमांड्स + Webhook</p>
+      <h1>🤖 मेरा AI एजेंट v2.1</h1>
+      <p>वॉइस + AI API + प्लेटफॉर्म्स + Webhook</p>
     </div>
     <button class="icon-btn" id="settings-toggle" title="AI सेटिंग्स">⚙️ सेटिंग्स</button>
   </div>
 
   <div id="settings-panel">
     <div>
-      <label>AI API Endpoint (OpenAI/Groq/Dify आदि के लिए):</label>
-      <input type="text" id="api-url" placeholder="उदा: https://api.groq.com/openai/v1/chat/completions" />
+      <label>AI API Endpoint:</label>
+      <input type="text" id="api-url" placeholder="https://api.groq.com/openai/v1/chat/completions" />
     </div>
     <div>
       <label>API Key (फ़ोन में ही सुरक्षित रहेगी):</label>
@@ -103,22 +103,22 @@
     </div>
     <div>
       <label>Model Name:</label>
-      <input type="text" id="api-model" placeholder="उदा: llama-3.3-70b-versatile" />
+      <input type="text" id="api-model" placeholder="llama-3.3-70b-versatile" />
     </div>
     <div>
-      <label>Mobile Automation Webhook URL (वैकल्पिक - MacroDroid/Tasker):</label>
+      <label>Mobile Automation Webhook URL (वैकल्पिक):</label>
       <input type="text" id="webhook-url" placeholder="https://trigger.macrodroid.com/..." />
     </div>
     <button class="save-btn" id="save-settings">सेटिंग्स सेव करें</button>
   </div>
 
   <div id="chat-box">
-    <div class="msg bot">नमस्ते! मैं आपका अपग्रेडेड AI वॉइस एजेंट हूँ।
-आप मुझसे:
-• समय पूछ सकते हैं
-• YouTube, Instagram, WhatsApp, या Play Store खोलने को कह सकते हैं
-• Google पर कुछ भी सर्च करवा सकते हैं
-• ऊपर ⚙️ सेटिंग्स में अपनी फ्री API Key डालकर मुझसे कोडिंग और किसी भी सवाल का स्मार्ट जवाब पा सकते हैं!</div>
+    <div class="msg bot">नमस्ते! v2.1 तैयार है।
+आप बोल या लिख सकते हैं:
+• "YouTube पर Gemini सर्च करो" / "YouTube खोलो"
+• "Instagram खोलो" / "WhatsApp खोलो" / "Google खोलो"
+• "Play Store खोलो" / "Google Maps खोलो"
+• समय पूछें या कोई सवाल/कोडिंग पूछें।</div>
   </div>
 
   <div class="controls">
@@ -128,7 +128,7 @@
       <button id="stop-speak-btn" title="आवाज़ रोकें">🔇 चुप रहें</button>
     </div>
     <div class="input-row">
-      <input type="text" id="text-input" placeholder="यहाँ लिखकर आदेश दें या कोडिंग पूछें..." />
+      <input type="text" id="text-input" placeholder="यहाँ लिखकर आदेश दें या सवाल पूछें..." />
       <button class="send-btn" id="send-btn">भेजें</button>
     </div>
   </div>
@@ -149,7 +149,6 @@
     const webhookUrlInput = document.getElementById('webhook-url');
     const saveSettingsBtn = document.getElementById('save-settings');
 
-    // Load saved settings
     function loadSettings() {
       apiUrlInput.value = localStorage.getItem('ai_api_url') || 'https://api.groq.com/openai/v1/chat/completions';
       apiKeyInput.value = localStorage.getItem('ai_api_key') || '';
@@ -168,7 +167,7 @@
       localStorage.setItem('ai_api_model', apiModelInput.value.trim());
       localStorage.setItem('ai_webhook_url', webhookUrlInput.value.trim());
       settingsPanel.classList.remove('open');
-      addMsg('✅ सेटिंग्स सेव हो गईं! अब आप स्मार्ट AI से बात कर सकते हैं।', 'sys');
+      addMsg('✅ सेटिंग्स सेव हो गईं!', 'sys');
     });
 
     function addMsg(text, sender) {
@@ -182,8 +181,7 @@
     function speak(text) {
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
-        // बहुत लंबे कोड या जवाब को छोटा करके बोलें
-        const shortText = text.replace(/```[\s\S]*?```/g, 'कोड स्क्रीन पर लिख दिया है।').slice(0, 260);
+        const shortText = text.replace(/```[\s\S]*?```/g, 'कोड स्क्रीन पर लिख दिया है।').slice(0, 220);
         const utter = new SpeechSynthesisUtterance(shortText);
         utter.lang = 'hi-IN';
         window.speechSynthesis.speak(utter);
@@ -193,6 +191,13 @@
     stopSpeakBtn.addEventListener('click', () => {
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     });
+
+    function openUrl(url) {
+      const win = window.open(url, '_blank');
+      if (!win) {
+        window.location.href = url;
+      }
+    }
 
     async function sendWebhook(command) {
       const hook = localStorage.getItem('ai_webhook_url') || '';
@@ -208,10 +213,10 @@
       const model = localStorage.getItem('ai_api_model') || 'llama-3.3-70b-versatile';
 
       if (!key) {
-        return `आपने कहा: "${promptText}"।\n\nस्मार्ट जवाब और कोडिंग के लिए ऊपर ⚙️ सेटिंग्स में अपनी फ्री API Key डालकर सेव करें।`;
+        return `आपने कहा: "${promptText}"। अभी AI API Key सेट नहीं है, इसलिए स्मार्ट जवाब बंद है। (कमांड्स जैसे YouTube, Instagram, Google, Play Store, समय काम करेंगे।)`;
       }
 
-      statusText.textContent = 'AI सोच रहा है...';
+      statusText.textContent = 'जवाब ला रहा हूँ...';
       try {
         const res = await fetch(url, {
           method: 'POST',
@@ -222,7 +227,7 @@
           body: JSON.stringify({
             model: model,
             messages: [
-              { role: 'system', content: 'तुम एक तेज़, समझदार और मददगार हिंदी/Hinglish AI वॉइस असिस्टेंट हो। छोटे, साफ़ और सटीक जवाब दो। कोडिंग पूछे जाने पर पूरा सही कोड दो।' },
+              { role: 'system', content: 'तुम एक तेज़ हिंदी/Hinglish वॉइस असिस्टेंट हो। छोटे और साफ़ जवाब दो।' },
               { role: 'user', content: promptText }
             ]
           })
@@ -232,16 +237,141 @@
         if (data.choices && data.choices[0] && data.choices[0].message) {
           return data.choices[0].message.content;
         }
-        return 'API से जवाब नहीं मिला। कृपया ⚙️ सेटिंग्स में अपनी API Key और Model नाम चेक करें।';
+        return 'API से जवाब नहीं मिला। सेटिंग्स में API Key या Model चेक करें।';
       } catch (err) {
         statusText.textContent = 'तैयार हूँ...';
-        return 'इंटरनेट या API कनेक्शन में दिक्कत आई। कृपया सेटिंग्स चेक करें।';
+        return 'कनेक्शन में दिक्कत आई। कृपया दोबारा कोशिश करें।';
       }
     }
 
     async function handleCommand(cmd) {
       const lower = cmd.toLowerCase();
-      sendWebhook(cmd); // अगर MacroDroid/Webhook जुड़ा है तो उसे भी सिग्नल भेजे
+      sendWebhook(cmd);
+
+      if (lower.includes('समय') || lower.includes('time') || lower.includes('कितने बजे')) {
+        const now = new Date().toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit' });
+        const reply = `अभी समय ${now} हुआ है।`;
+        addMsg(reply, 'bot'); speak(reply); return;
+      }
+
+      // YouTube + सर्च क्वेरी (जैसे "YouTube पर जाकर Gemini लिखो" या "YouTube पर Gemini सर्च करो")
+      if (lower.includes('youtube') || lower.includes('यूट्यूब')) {
+        const match = cmd.match(/(?:पर|pe|par)?\s*(?:जाकर|jaakar)?\s*(.+?)\s*(?:लिखो|likho|सर्च करो|search karo|सर्च|search|खोजो|chalao|चलाओ)?$/i);
+        let query = '';
+        if (match && match[1]) {
+          query = match[1]
+            .replace(/youtube|यूट्यूब|खोलो|ओपन करो|जाओ|पर|जाकर|लिखो|सर्च करो|सर्च|search/gi, '')
+            .trim();
+        }
+        if (query) {
+          const reply = `YouTube पर "${query}" सर्च कर रहा हूँ...`;
+          addMsg(reply, 'bot'); speak(reply);
+          openUrl(`https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`);
+        } else {
+          const reply = 'YouTube खोल रहा हूँ...';
+          addMsg(reply, 'bot'); speak(reply);
+          openUrl('https://www.youtube.com');
+        }
+        return;
+      }
+
+      // Instagram
+      if (lower.includes('instagram') || lower.includes('इंस्टाग्राम') || lower.includes('insta')) {
+        const reply = 'Instagram खोल रहा हूँ...';
+        addMsg(reply, 'bot'); speak(reply);
+        openUrl('https://www.instagram.com'); return;
+      }
+
+      // WhatsApp
+      if (lower.includes('whatsapp') || lower.includes('व्हाट्सएप') || lower.includes('वॉट्सएप')) {
+        const reply = 'WhatsApp खोल रहा हूँ...';
+        addMsg(reply, 'bot'); speak(reply);
+        openUrl('https://web.whatsapp.com'); return;
+      }
+
+      // Google Maps
+      if (lower.includes('map') || lower.includes('मैप') || lower.includes('नक्शा')) {
+        const reply = 'Google Maps खोल रहा हूँ...';
+        addMsg(reply, 'bot'); speak(reply);
+        openUrl('https://www.google.com/maps'); return;
+      }
+
+      // Play Store
+      if (lower.includes('play store') || lower.includes('प्ले स्टोर')) {
+        const query = cmd.replace(/play store|प्ले स्टोर|ओपन कर|खोलो|सर्च करो|सर्च/gi, '').trim();
+        const url = query
+          ? `https://play.google.com/store/search?q=${encodeURIComponent(query)}&c=apps`
+          : 'https://play.google.com/store/apps';
+        const reply = query ? `Play Store पर "${query}" खोल रहा हूँ...` : 'Play Store खोल रहा हूँ...';
+        addMsg(reply, 'bot'); speak(reply);
+        openUrl(url); return;
+      }
+
+      // Google / Search
+      if (lower.includes('google') || lower.includes('गूगल') || lower.includes('सर्च') || lower.includes('search')) {
+        const query = cmd.replace(/google|गूगल|खोलो|ओपन करो|सर्च करो|सर्च|search/gi, '').trim();
+        const url = query
+          ? `https://www.google.com/search?q=${encodeURIComponent(query)}`
+          : 'https://www.google.com';
+        const reply = query ? `"${query}" सर्च कर रहा हूँ...` : 'Google खोल रहा हूँ...';
+        addMsg(reply, 'bot'); speak(reply);
+        openUrl(url); return;
+      }
+
+      const aiReply = await askAI(cmd);
+      addMsg(aiReply, 'bot');
+      speak(aiReply);
+    }
+
+    sendBtn.addEventListener('click', () => {
+      const val = textInput.value.trim();
+      if (!val) return;
+      addMsg(val, 'user');
+      textInput.value = '';
+      handleCommand(val);
+    });
+
+    textInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') sendBtn.click();
+    });
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'hi-IN';
+      recognition.interimResults = false;
+
+      micBtn.addEventListener('click', () => {
+        try {
+          recognition.start();
+          micBtn.classList.add('listening');
+          statusText.textContent = 'सुन रहा हूँ...';
+        } catch (e) {}
+      });
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        addMsg(transcript, 'user');
+        handleCommand(transcript);
+      };
+
+      recognition.onend = () => {
+        micBtn.classList.remove('listening');
+        statusText.textContent = 'तैयार हूँ...';
+      };
+
+      recognition.onerror = () => {
+        statusText.textContent = 'माइक में दिक्कत आई, दोबारा कोशिश करें।';
+        micBtn.classList.remove('listening');
+      };
+    } else {
+      statusText.textContent = 'आपके ब्राउज़र में वॉइस इनपुट सपोर्ट नहीं है, कृपया लिखकर पूछें।';
+      micBtn.disabled = true;
+    }
+  </script>
+</body>
+</html>
+bhook जुड़ा है तो उसे भी सिग्नल भेजे
 
       if (lower.includes('समय') || lower.includes('time') || lower.includes('कितने बजे')) {
         const now = new Date().toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit' });
