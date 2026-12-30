@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>मेरा AI एजेंट v2.2</title>
+  <title>मेरा AI एजेंट v2.3</title>
   <style>
     * {
       box-sizing: border-box;
@@ -179,8 +179,8 @@
   <div class="app">
     <div class="header">
       <div>
-        <h1 class="title">🤖 मेरा AI एजेंट v2.2</h1>
-        <p class="subtitle">वॉइस + ऑल-सर्च (YouTube / Play Store) + AI + Webhook</p>
+        <h1 class="title">🤖 मेरा AI एजेंट v2.3</h1>
+        <p class="subtitle">कमांड-आधारित कंट्रोल • YouTube / Play Store / ऐप्स / AI</p>
       </div>
       <button id="toggleSettingsBtn" class="btn-secondary" type="button">⚙️ सेटिंग्स</button>
     </div>
@@ -206,15 +206,17 @@
     </div>
 
     <div id="chatBox" class="chat-box">
-      <div class="msg bot">नमस्ते! v2.2 तैयार है।
-आप कुछ भी बोल या लिख सकते हैं:
-• YouTube पर कुछ भी सर्च करें: "YouTube पर CarryMinati सर्च करो" या "YouTube में कोई भी गाना/टॉपिक ढूँढो"
-• Play Store पर कुछ भी सर्च करें: "Play Store पर WhatsApp सर्च करो" या "Play Store में कोई भी गेम खोजो"
-• अन्य ऐप्स: "Instagram खोलो", "WhatsApp खोलो", "Google खोलो", "Google Maps खोलो"
-• समय या कोई भी सवाल/कोडिंग पूछें।</div>
+      <div class="msg bot">नमस्ते! v2.3 तैयार है।
+नियम: जब तक आप कोई कमांड नहीं देंगे, तब तक मैं अपने-आप कुछ भी सर्च या ओपन नहीं करूँगा, और जो भी शब्द/अल्फाबेट्स आप बोलेंगे या लिखेंगे, ठीक उसी कमांड का पालन करूँगा।
+
+उदाहरण:
+• "YouTube खोलो" या "YouTube पर [जो भी शब्द/नाम बोलें] सर्च करो"
+• "Play Store खोलो" या "Play Store पर [जो भी गेम/ऐप बोलें] सर्च करो / डाउनलोड करो"
+• "Instagram खोलो", "Facebook खोलो", "WhatsApp खोलो", "Google खोलो", "Google Maps खोलो"
+• या कोई भी सवाल/कोडिंग पूछें।</div>
     </div>
 
-    <div id="statusBar" class="status-bar">तैयार हूँ...</div>
+    <div id="statusBar" class="status-bar">तैयार हूँ (कमांड की प्रतीक्षा में)...</div>
 
     <div class="controls">
       <button id="micBtn" class="btn-mic" type="button">🎤 बोलें</button>
@@ -222,16 +224,16 @@
     </div>
 
     <div class="input-row">
-      <input id="textInput" type="text" placeholder="यहाँ लिखकर आदेश दें या सवाल पूछें..." />
+      <input id="textInput" type="text" placeholder="यहाँ कमांड लिखें या सवाल पूछें..." />
       <button id="sendBtn" class="btn-primary" type="button">भेजें</button>
     </div>
 
-    <p class="hint">सुझाव: YouTube या Play Store पर जो भी नाम/चीज़ सर्च करवानी हो, साफ़ बोलें या लिखें।</p>
+    <p class="hint">नोट: केवल आपके द्वारा दिए गए कमांड पर ही कार्रवाई होगी।</p>
   </div>
 
   <script>
-    const STORAGE_KEY = "my_voice_agent_settings_v2_2";
-    const LEGACY_KEYS = ["my_voice_agent_settings_v2_1", "my_voice_agent_settings"];
+    const STORAGE_KEY = "my_voice_agent_settings_v2_3";
+    const LEGACY_KEYS = ["my_voice_agent_settings_v2_2", "my_voice_agent_settings_v2_1", "my_voice_agent_settings"];
 
     const defaults = {
       apiEndpoint: "https://api.groq.com/openai/v1/chat/completions",
@@ -331,15 +333,15 @@
         await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ command: commandText, source: "v2.2", timestamp: Date.now() })
+          body: JSON.stringify({ command: commandText, source: "v2.3", timestamp: Date.now() })
         });
       } catch (e) {}
     }
 
-    function cleanSearchQuery(raw) {
+    function cleanExactQuery(raw) {
       return raw
-        .replace(/^(सर्च\s*करो|सर्च\s*करें|खोजो|ढूँढो|ढूंढो|चलाओ|दिखाओ|लिखो|search\s*for|search|find|play)\s+/i, "")
-        .replace(/\s+(सर्च\s*करो|सर्च\s*करें|खोजो|ढूँढो|ढूंढो|चलाओ|दिखाओ|search\s*करो|search)$/i, "")
+        .replace(/^(सर्च\s*करो|सर्च\s*करें|सर्च|खोजो|ढूँढो|ढूंढो|चलाओ|दिखाओ|लिखो|डाउनलोड\s*करो|डाउनलोड|इंस्टॉल\s*करो|इंस्टॉल|search\s*for|search|find|play|download|install)\s+/i, "")
+        .replace(/\s+(सर्च\s*करो|सर्च\s*करें|सर्च|खोजो|ढूँढो|ढूंढो|चलाओ|दिखाओ|लिखो|डाउनलोड\s*करो|डाउनलोड|इंस्टॉल\s*करो|इंस्टॉल|search\s*करो|search|download|install)$/i, "")
         .trim();
     }
 
@@ -347,23 +349,25 @@
       const cleaned = text.replace(/\s+/g, " ").trim();
       const patterns = [
         new RegExp(`(?:${platformRegex.source})\\s*(?:पर|में|पे|mein|par|pe)?\\s*(.+)$`, "i"),
-        new RegExp(`^(.+?)\\s+(?:${platformRegex.source})\\s*(?:पर|में|पे|mein|par|pe)?\\s*(?:सर्च\\s*करो|सर्च\\s*करें|खोजो|ढूँढो|ढूंढो|चलाओ|दिखाओ|लिखो|search)?$`, "i")
+        new RegExp(`^(.+?)\\s+(?:${platformRegex.source})\\s*(?:पर|में|पे|mein|par|pe)?\\s*(?:सर्च\\s*करो|सर्च\\s*करें|सर्च|खोजो|ढूँढो|ढूंढो|चलाओ|दिखाओ|लिखो|डाउनलोड\\s*करो|डाउनलोड|इंस्टॉल\\s*करो|इंस्टॉल|search)?$`, "i")
       ];
       for (const pat of patterns) {
         const match = cleaned.match(pat);
         if (match && match[1]) {
-          const q = cleanSearchQuery(match[1]);
-          if (q) return q;
+          const q = cleanExactQuery(match[1]);
+          if (q && !/^(खोलो|ओपन|open)$/i.test(q)) {
+            return q;
+          }
         }
       }
       return "";
     }
 
-    function handleLocalCommand(rawText) {
+    function handleCommand(rawText) {
       const text = rawText.trim();
       const lower = text.toLowerCase();
 
-      // 1. YouTube search (anything / any creator / any topic)
+      // 1. YouTube search (exact words/alphabets given by user)
       const ytQuery = extractPlatformQuery(text, /youtube|यूट्यूब|यूटूब/);
       if (ytQuery) {
         const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(ytQuery)}`;
@@ -374,7 +378,7 @@
         return true;
       }
 
-      // 2. Play Store search (anything / any app / any game)
+      // 2. Play Store search / download query (exact game/app/alphabets given by user)
       const psQuery = extractPlatformQuery(text, /play\s*store|प्ले\s*स्टोर|प्लेस्टोर/);
       if (psQuery) {
         const url = `https://play.google.com/store/search?q=${encodeURIComponent(psQuery)}&c=apps`;
@@ -385,7 +389,7 @@
         return true;
       }
 
-      // 3. Direct platform openers
+      // 3. Open platforms only when explicitly commanded
       if (/youtube|यूट्यूब|यूटूब/i.test(lower) && /(खोलो|ओपन|open|चलाओ)/i.test(lower)) {
         const reply = "YouTube खोल रहा हूँ।";
         addMsg(reply, "bot");
@@ -407,6 +411,14 @@
         addMsg(reply, "bot");
         speak(reply);
         window.open("https://www.instagram.com", "_blank", "noopener,noreferrer");
+        return true;
+      }
+
+      if (/facebook|फेसबुक|फ़ेसबुक|fb/i.test(lower) && /(खोलो|ओपन|open|चलाओ)/i.test(lower)) {
+        const reply = "Facebook खोल रहा हूँ।";
+        addMsg(reply, "bot");
+        speak(reply);
+        window.open("https://www.facebook.com", "_blank", "noopener,noreferrer");
         return true;
       }
 
@@ -471,11 +483,11 @@
             messages: [
               {
                 role: "system",
-                content: "आप एक मददगार AI असिस्टेंट हैं। उपयोगकर्ता की भाषा (हिंदी या अंग्रेज़ी) में स्पष्ट और संक्षिप्त जवाब दें।"
+                content: "आप एक अनुशासित AI असिस्टेंट हैं। उपयोगकर्ता जब तक कोई कमांड या सवाल न दे, तब तक अपने-आप कुछ न करें और उपयोगकर्ता द्वारा दिए गए कमांड/शब्दों का ही स्पष्ट व संक्षिप्त पालन करें।"
               },
               { role: "user", content: promptText }
             ],
-            temperature: 0.7
+            temperature: 0.5
           })
         });
 
@@ -497,7 +509,7 @@
 
         addMsg(answer, "bot");
         speak(answer);
-        setStatus("तैयार हूँ...");
+        setStatus("तैयार हूँ (कमांड की प्रतीक्षा में)...");
       } catch (err) {
         const netMsg = `नेटवर्क/कनेक्शन त्रुटि: ${err?.message || "कनेक्ट नहीं हो सका"}`;
         addMsg(netMsg, "bot");
@@ -513,7 +525,7 @@
       textInput.value = "";
       triggerWebhookIfConfigured(text);
 
-      const handledLocally = handleLocalCommand(text);
+      const handledLocally = handleCommand(text);
       if (!handledLocally) {
         await askAI(text);
       }
@@ -524,7 +536,7 @@
       if (e.key === "Enter") handleInput(textInput.value);
     });
 
-    // Voice recognition
+    // Voice recognition (starts strictly when user presses mic button)
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition = null;
     let isListening = false;
@@ -543,7 +555,7 @@
       };
 
       recognition.onresult = (event) => {
-        const transcript = event.results?.[0]?.[0]?.transcript || "";
+        const transcript = (event.results?.[0]?.[0]?.transcript || "").trim();
         if (transcript) {
           handleInput(transcript);
         }
@@ -558,7 +570,7 @@
         micBtn.classList.remove("listening");
         micBtn.textContent = "🎤 बोलें";
         if (statusBar.textContent === "बोलें...") {
-          setStatus("तैयार हूँ...");
+          setStatus("तैयार हूँ (कमांड की प्रतीक्षा में)...");
         }
       };
 
