@@ -3,67 +3,132 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>मेरा AI वॉइस एजेंट</title>
+  <meta name="theme-color" content="#0f172a" />
+  <title>मेरा AI वॉइस एजेंट v2</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
-      margin: 0; padding: 20px; min-height: 100vh;
+      margin: 0; padding: 14px; min-height: 100vh;
       background: #0f172a; color: #f8fafc;
       display: flex; flex-direction: column; align-items: center; justify-content: space-between;
     }
-    .header { text-align: center; margin-top: 10px; }
-    .header h1 { margin: 0; font-size: 1.5rem; color: #38bdf8; }
-    .header p { margin: 6px 0 0; font-size: 0.9rem; color: #94a3b8; }
+    .header {
+      width: 100%; max-width: 600px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 4px;
+    }
+    .header h1 { margin: 0; font-size: 1.25rem; color: #38bdf8; }
+    .header p { margin: 2px 0 0; font-size: 0.8rem; color: #94a3b8; }
+    .icon-btn {
+      background: #1e293b; color: #e2e8f0; border: 1px solid #334155;
+      border-radius: 10px; padding: 8px 12px; font-size: 1rem; cursor: pointer;
+    }
+
+    #settings-panel {
+      display: none; width: 100%; max-width: 600px;
+      background: #1e293b; border: 1px solid #334155; border-radius: 14px;
+      padding: 14px; margin-bottom: 10px; flex-direction: column; gap: 10px;
+    }
+    #settings-panel.open { display: flex; }
+    #settings-panel label { font-size: 0.82rem; color: #cbd5e1; display: block; margin-bottom: 4px; }
+    #settings-panel input, #settings-panel select {
+      width: 100%; padding: 9px; border-radius: 8px;
+      border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-size: 0.88rem;
+    }
+    .save-btn {
+      background: #38bdf8; color: #0f172a; border: none; border-radius: 8px;
+      padding: 10px; font-weight: bold; cursor: pointer;
+    }
 
     #chat-box {
-      width: 100%; max-width: 500px; flex: 1;
-      margin: 20px 0; padding: 15px;
+      width: 100%; max-width: 600px; flex: 1;
+      margin: 8px 0 12px; padding: 14px;
       background: #1e293b; border-radius: 16px;
       overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
-      min-height: 300px; max-height: 55vh;
+      min-height: 320px; max-height: 60vh;
     }
-    .msg { padding: 10px 14px; border-radius: 12px; max-width: 85%; line-height: 1.4; font-size: 0.95rem; }
+    .msg {
+      padding: 10px 14px; border-radius: 12px; max-width: 88%;
+      line-height: 1.5; font-size: 0.94rem; white-space: pre-wrap; word-wrap: break-word;
+    }
     .user { align-self: flex-end; background: #0284c7; color: #fff; }
     .bot { align-self: flex-start; background: #334155; color: #f1f5f9; }
+    .sys { align-self: center; background: #0f172a; color: #94a3b8; font-size: 0.8rem; padding: 6px 12px; }
 
     .controls {
-      width: 100%; max-width: 500px;
-      display: flex; flex-direction: column; align-items: center; gap: 12px;
+      width: 100%; max-width: 600px;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
     }
+    .mic-row { display: flex; align-items: center; gap: 14px; }
     #mic-btn {
-      width: 72px; height: 72px; border-radius: 50%; border: none;
-      background: #38bdf8; color: #0f172a; font-size: 1.8rem;
-      cursor: pointer; box-shadow: 0 0 20px rgba(56, 189, 248, 0.4);
+      width: 68px; height: 68px; border-radius: 50%; border: none;
+      background: #38bdf8; color: #0f172a; font-size: 1.7rem;
+      cursor: pointer; box-shadow: 0 0 18px rgba(56, 189, 248, 0.4);
       transition: transform 0.2s, background 0.2s;
     }
     #mic-btn.listening { background: #ef4444; color: #fff; transform: scale(1.08); }
+    #stop-speak-btn {
+      background: #334155; color: #f8fafc; border: none; border-radius: 10px;
+      padding: 10px 14px; font-size: 0.85rem; cursor: pointer;
+    }
     .input-row { width: 100%; display: flex; gap: 8px; }
-    input {
+    #text-input {
       flex: 1; padding: 12px; border-radius: 10px; border: 1px solid #334155;
-      background: #1e293b; color: #fff; font-size: 0.95rem;
+      background: #1e293b; color: #fff; font-size: 0.94rem;
     }
     button.send-btn {
       padding: 12px 18px; border-radius: 10px; border: none;
       background: #22c55e; color: #0f172a; font-weight: bold; cursor: pointer;
     }
-    #status { font-size: 0.85rem; color: #94a3b8; }
+    #status { font-size: 0.82rem; color: #94a3b8; }
   </style>
 </head>
 <body>
   <div class="header">
-    <h1>🤖 मेरा AI एजेंट</h1>
-    <p>माइक दबाएं या टाइप करें (हिंदी / English)</p>
+    <div>
+      <h1>🤖 मेरा AI एजेंट v2</h1>
+      <p>वॉइस + AI API + कमांड्स + Webhook</p>
+    </div>
+    <button class="icon-btn" id="settings-toggle" title="AI सेटिंग्स">⚙️ सेटिंग्स</button>
+  </div>
+
+  <div id="settings-panel">
+    <div>
+      <label>AI API Endpoint (OpenAI/Groq/Dify आदि के लिए):</label>
+      <input type="text" id="api-url" placeholder="उदा: https://api.groq.com/openai/v1/chat/completions" />
+    </div>
+    <div>
+      <label>API Key (फ़ोन में ही सुरक्षित रहेगी):</label>
+      <input type="password" id="api-key" placeholder="अपनी फ्री API Key यहाँ डालें" />
+    </div>
+    <div>
+      <label>Model Name:</label>
+      <input type="text" id="api-model" placeholder="उदा: llama-3.3-70b-versatile" />
+    </div>
+    <div>
+      <label>Mobile Automation Webhook URL (वैकल्पिक - MacroDroid/Tasker):</label>
+      <input type="text" id="webhook-url" placeholder="https://trigger.macrodroid.com/..." />
+    </div>
+    <button class="save-btn" id="save-settings">सेटिंग्स सेव करें</button>
   </div>
 
   <div id="chat-box">
-    <div class="msg bot">नमस्ते! मैं आपका वेब वॉइस एजेंट हूँ। मुझसे समय पूछें, या YouTube/Google खोलने को कहें।</div>
+    <div class="msg bot">नमस्ते! मैं आपका अपग्रेडेड AI वॉइस एजेंट हूँ।
+आप मुझसे:
+• समय पूछ सकते हैं
+• YouTube, Instagram, WhatsApp, या Play Store खोलने को कह सकते हैं
+• Google पर कुछ भी सर्च करवा सकते हैं
+• ऊपर ⚙️ सेटिंग्स में अपनी फ्री API Key डालकर मुझसे कोडिंग और किसी भी सवाल का स्मार्ट जवाब पा सकते हैं!</div>
   </div>
 
   <div class="controls">
     <div id="status">तैयार हूँ...</div>
-    <button id="mic-btn" title="बोलकर पूछें">🎤</button>
+    <div class="mic-row">
+      <button id="mic-btn" title="बोलकर पूछें">🎤</button>
+      <button id="stop-speak-btn" title="आवाज़ रोकें">🔇 चुप रहें</button>
+    </div>
     <div class="input-row">
-      <input type="text" id="text-input" placeholder="यहाँ लिखकर आदेश दें..." />
+      <input type="text" id="text-input" placeholder="यहाँ लिखकर आदेश दें या कोडिंग पूछें..." />
       <button class="send-btn" id="send-btn">भेजें</button>
     </div>
   </div>
@@ -71,9 +136,40 @@
   <script>
     const chatBox = document.getElementById('chat-box');
     const micBtn = document.getElementById('mic-btn');
+    const stopSpeakBtn = document.getElementById('stop-speak-btn');
     const textInput = document.getElementById('text-input');
     const sendBtn = document.getElementById('send-btn');
     const statusText = document.getElementById('status');
+
+    const settingsToggle = document.getElementById('settings-toggle');
+    const settingsPanel = document.getElementById('settings-panel');
+    const apiUrlInput = document.getElementById('api-url');
+    const apiKeyInput = document.getElementById('api-key');
+    const apiModelInput = document.getElementById('api-model');
+    const webhookUrlInput = document.getElementById('webhook-url');
+    const saveSettingsBtn = document.getElementById('save-settings');
+
+    // Load saved settings
+    function loadSettings() {
+      apiUrlInput.value = localStorage.getItem('ai_api_url') || 'https://api.groq.com/openai/v1/chat/completions';
+      apiKeyInput.value = localStorage.getItem('ai_api_key') || '';
+      apiModelInput.value = localStorage.getItem('ai_api_model') || 'llama-3.3-70b-versatile';
+      webhookUrlInput.value = localStorage.getItem('ai_webhook_url') || '';
+    }
+    loadSettings();
+
+    settingsToggle.addEventListener('click', () => {
+      settingsPanel.classList.toggle('open');
+    });
+
+    saveSettingsBtn.addEventListener('click', () => {
+      localStorage.setItem('ai_api_url', apiUrlInput.value.trim());
+      localStorage.setItem('ai_api_key', apiKeyInput.value.trim());
+      localStorage.setItem('ai_api_model', apiModelInput.value.trim());
+      localStorage.setItem('ai_webhook_url', webhookUrlInput.value.trim());
+      settingsPanel.classList.remove('open');
+      addMsg('✅ सेटिंग्स सेव हो गईं! अब आप स्मार्ट AI से बात कर सकते हैं।', 'sys');
+    });
 
     function addMsg(text, sender) {
       const div = document.createElement('div');
@@ -86,35 +182,107 @@
     function speak(text) {
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
+        // बहुत लंबे कोड या जवाब को छोटा करके बोलें
+        const shortText = text.replace(/```[\s\S]*?```/g, 'कोड स्क्रीन पर लिख दिया है।').slice(0, 260);
+        const utter = new SpeechSynthesisUtterance(shortText);
         utter.lang = 'hi-IN';
         window.speechSynthesis.speak(utter);
       }
     }
 
-    function handleCommand(cmd) {
-      const lower = cmd.toLowerCase();
-      let reply = "";
+    stopSpeakBtn.addEventListener('click', () => {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    });
 
-      if (lower.includes('समय') || lower.includes('time')) {
-        const now = new Date().toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit' });
-        reply = `अभी समय ${now} हुआ है।`;
-      } else if (lower.includes('youtube') || lower.includes('यूट्यूब')) {
-        reply = "YouTube खोल रहा हूँ...";
-        window.open('https://www.youtube.com', '_blank');
-      } else if (lower.includes('whatsapp') || lower.includes('व्हाट्सएप')) {
-        reply = "WhatsApp खोल रहा हूँ...";
-        window.open('https://web.whatsapp.com', '_blank');
-      } else if (lower.includes('सर्च') || lower.includes('search')) {
-        const query = cmd.replace(/सर्च करो|सर्च|search/gi, '').trim();
-        reply = `"${query || 'आपका सवाल'}" Google पर सर्च कर रहा हूँ...`;
-        window.open(`https://www.google.com/search?q=${encodeURIComponent(query)}`, '_blank');
-      } else {
-        reply = `आपने कहा: "${cmd}"। अगले स्टेप में हम इसमें Dify या फ्री AI API जोड़ेंगे ताकि यह हर सवाल का स्मार्ट जवाब दे सके!`;
+    async function sendWebhook(command) {
+      const hook = localStorage.getItem('ai_webhook_url') || '';
+      if (!hook) return;
+      try {
+        await fetch(`${hook}${hook.includes('?') ? '&' : '?'}cmd=${encodeURIComponent(command)}`, { mode: 'no-cors' });
+      } catch (e) {}
+    }
+
+    async function askAI(promptText) {
+      const url = localStorage.getItem('ai_api_url');
+      const key = localStorage.getItem('ai_api_key');
+      const model = localStorage.getItem('ai_api_model') || 'llama-3.3-70b-versatile';
+
+      if (!key) {
+        return `आपने कहा: "${promptText}"।\n\nस्मार्ट जवाब और कोडिंग के लिए ऊपर ⚙️ सेटिंग्स में अपनी फ्री API Key डालकर सेव करें।`;
       }
 
-      addMsg(reply, 'bot');
-      speak(reply);
+      statusText.textContent = 'AI सोच रहा है...';
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${key}`
+          },
+          body: JSON.stringify({
+            model: model,
+            messages: [
+              { role: 'system', content: 'तुम एक तेज़, समझदार और मददगार हिंदी/Hinglish AI वॉइस असिस्टेंट हो। छोटे, साफ़ और सटीक जवाब दो। कोडिंग पूछे जाने पर पूरा सही कोड दो।' },
+              { role: 'user', content: promptText }
+            ]
+          })
+        });
+        const data = await res.json();
+        statusText.textContent = 'तैयार हूँ...';
+        if (data.choices && data.choices[0] && data.choices[0].message) {
+          return data.choices[0].message.content;
+        }
+        return 'API से जवाब नहीं मिला। कृपया ⚙️ सेटिंग्स में अपनी API Key और Model नाम चेक करें।';
+      } catch (err) {
+        statusText.textContent = 'तैयार हूँ...';
+        return 'इंटरनेट या API कनेक्शन में दिक्कत आई। कृपया सेटिंग्स चेक करें।';
+      }
+    }
+
+    async function handleCommand(cmd) {
+      const lower = cmd.toLowerCase();
+      sendWebhook(cmd); // अगर MacroDroid/Webhook जुड़ा है तो उसे भी सिग्नल भेजे
+
+      if (lower.includes('समय') || lower.includes('time') || lower.includes('कितने बजे')) {
+        const now = new Date().toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit' });
+        const reply = `अभी समय ${now} हुआ है।`;
+        addMsg(reply, 'bot'); speak(reply); return;
+      }
+      if (lower.includes('youtube') || lower.includes('यूट्यूब')) {
+        const reply = 'YouTube खोल रहा हूँ...';
+        addMsg(reply, 'bot'); speak(reply);
+        window.open('https://www.youtube.com', '_blank'); return;
+      }
+      if (lower.includes('instagram') || lower.includes('इंस्टाग्राम')) {
+        const reply = 'Instagram खोल रहा हूँ...';
+        addMsg(reply, 'bot'); speak(reply);
+        window.open('https://www.instagram.com', '_blank'); return;
+      }
+      if (lower.includes('whatsapp') || lower.includes('व्हाट्सएप')) {
+        const reply = 'WhatsApp खोल रहा हूँ...';
+        addMsg(reply, 'bot'); speak(reply);
+        window.open('https://web.whatsapp.com', '_blank'); return;
+      }
+      if (lower.includes('play store') || lower.includes('प्ले स्टोर') || lower.includes('गेम डाउनलोड')) {
+        const query = cmd.replace(/play store|प्ले स्टोर|ओपन कर|खोलो|गेम डाउनलोड|करो/gi, '').trim();
+        const url = query
+          ? `https://play.google.com/store/search?q=${encodeURIComponent(query)}&c=apps`
+          : 'https://play.google.com/store/apps';
+        const reply = query ? `Play Store पर "${query}" सर्च कर रहा हूँ...` : 'Play Store खोल रहा हूँ...';
+        addMsg(reply, 'bot'); speak(reply);
+        window.open(url, '_blank'); return;
+      }
+      if (lower.includes('सर्च करो') || lower.includes('google search')) {
+        const query = cmd.replace(/सर्च करो|सर्च|google search/gi, '').trim();
+        const reply = `"${query || cmd}" Google पर सर्च कर रहा हूँ...`;
+        addMsg(reply, 'bot'); speak(reply);
+        window.open(`https://www.google.com/search?q=${encodeURIComponent(query || cmd)}`, '_blank'); return;
+      }
+
+      // बाकी सभी सवालों और कोडिंग के लिए AI API से पूछें
+      const aiReply = await askAI(cmd);
+      addMsg(aiReply, 'bot');
+      speak(aiReply);
     }
 
     sendBtn.addEventListener('click', () => {
@@ -136,9 +304,11 @@
       recognition.interimResults = false;
 
       micBtn.addEventListener('click', () => {
-        recognition.start();
-        micBtn.classList.add('listening');
-        statusText.textContent = "सुन रहा हूँ...";
+        try {
+          recognition.start();
+          micBtn.classList.add('listening');
+          statusText.textContent = 'सुन रहा हूँ...';
+        } catch (e) {}
       });
 
       recognition.onresult = (event) => {
@@ -149,18 +319,17 @@
 
       recognition.onend = () => {
         micBtn.classList.remove('listening');
-        statusText.textContent = "तैयार हूँ...";
+        statusText.textContent = 'तैयार हूँ...';
       };
 
       recognition.onerror = () => {
-        statusText.textContent = "माइक में दिक्कत आई, दोबारा कोशिश करें।";
+        statusText.textContent = 'माइक में दिक्कत आई, दोबारा कोशिश करें।';
         micBtn.classList.remove('listening');
       };
     } else {
-      statusText.textContent = "आपके ब्राउज़र में वॉइस इनपुट सपोर्ट नहीं है, कृपया लिखकर पूछें।";
+      statusText.textContent = 'आपके ब्राउज़र में वॉइस इनपुट सपोर्ट नहीं है, कृपया लिखकर पूछें।';
       micBtn.disabled = true;
     }
   </script>
 </body>
 </html>
- 
