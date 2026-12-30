@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>मेरा AI एजेंट v2.3</title>
+  <title>मेरा AI एजेंट v2.4</title>
   <style>
     * {
       box-sizing: border-box;
@@ -179,8 +179,8 @@
   <div class="app">
     <div class="header">
       <div>
-        <h1 class="title">🤖 मेरा AI एजेंट v2.3</h1>
-        <p class="subtitle">कमांड-आधारित कंट्रोल • YouTube / Play Store / ऐप्स / AI</p>
+        <h1 class="title">🤖 मेरा AI एजेंट v2.4</h1>
+        <p class="subtitle">कमांड-आधारित • ऑल-सर्च • तुरंत AI • Webhook सिग्नल</p>
       </div>
       <button id="toggleSettingsBtn" class="btn-secondary" type="button">⚙️ सेटिंग्स</button>
     </div>
@@ -192,28 +192,25 @@
       </label>
       <label>
         API Key (फ़ोन में ही सुरक्षित रहेगी):
-        <input id="apiKey" type="password" placeholder="अपनी Groq API Key यहाँ पेस्ट करें" />
+        <input id="apiKey" type="password" placeholder="अपनी API Key यहाँ पेस्ट करें" />
       </label>
       <label>
         Model Name:
         <input id="modelName" type="text" value="llama-3.3-70b-versatile" />
       </label>
       <label>
-        Mobile Automation Webhook URL (वैकल्पिक):
+        Mobile Automation Webhook URL (बैकग्राउंड/ऑटोमेशन के लिए):
         <input id="webhookUrl" type="text" placeholder="https://trigger.macrodroid.com/..." />
       </label>
       <button id="saveSettingsBtn" class="btn-primary" type="button">सेटिंग्स सेव करें</button>
     </div>
 
     <div id="chatBox" class="chat-box">
-      <div class="msg bot">नमस्ते! v2.3 तैयार है।
-नियम: जब तक आप कोई कमांड नहीं देंगे, तब तक मैं अपने-आप कुछ भी सर्च या ओपन नहीं करूँगा, और जो भी शब्द/अल्फाबेट्स आप बोलेंगे या लिखेंगे, ठीक उसी कमांड का पालन करूँगा।
-
-उदाहरण:
-• "YouTube खोलो" या "YouTube पर [जो भी शब्द/नाम बोलें] सर्च करो"
-• "Play Store खोलो" या "Play Store पर [जो भी गेम/ऐप बोलें] सर्च करो / डाउनलोड करो"
-• "Instagram खोलो", "Facebook खोलो", "WhatsApp खोलो", "Google खोलो", "Google Maps खोलो"
-• या कोई भी सवाल/कोडिंग पूछें।</div>
+      <div class="msg bot">नमस्ते! v2.4 तैयार है।
+• आपके कमांड के बिना अपने-आप कुछ भी सर्च या ओपन नहीं होगा।
+• YouTube या Play Store पर जो भी गेम/नाम/शब्द बोलेंगे या लिखेंगे, वही सर्च होगा।
+• सवाल या कोडिंग पूछने पर तुरंत AI जवाब मिलेगा, और Webhook जुड़ने पर बैकग्राउंड ऑटोमेशन को सिग्नल भेजा जाएगा।
+• जांच के लिए "स्टेटस जांचो" लिख या बोल सकते हैं।</div>
     </div>
 
     <div id="statusBar" class="status-bar">तैयार हूँ (कमांड की प्रतीक्षा में)...</div>
@@ -228,12 +225,16 @@
       <button id="sendBtn" class="btn-primary" type="button">भेजें</button>
     </div>
 
-    <p class="hint">नोट: केवल आपके द्वारा दिए गए कमांड पर ही कार्रवाई होगी।</p>
+    <p class="hint">नोट: ब्राउज़र सुरक्षा के कारण फ़ोन के अंदरूनी सिस्टम/होम स्क्रीन का सीधा कंट्रोल Webhook (MacroDroid/Tasker) के ज़रिए ही काम करता है।</p>
   </div>
-
   <script>
-    const STORAGE_KEY = "my_voice_agent_settings_v2_3";
-    const LEGACY_KEYS = ["my_voice_agent_settings_v2_2", "my_voice_agent_settings_v2_1", "my_voice_agent_settings"];
+    const STORAGE_KEY = "my_voice_agent_settings_v2_4";
+    const LEGACY_KEYS = [
+      "my_voice_agent_settings_v2_3",
+      "my_voice_agent_settings_v2_2",
+      "my_voice_agent_settings_v2_1",
+      "my_voice_agent_settings"
+    ];
 
     const defaults = {
       apiEndpoint: "https://api.groq.com/openai/v1/chat/completions",
@@ -326,14 +327,20 @@
       setStatus("सेटिंग्स सेव हो गईं।");
     });
 
-    async function triggerWebhookIfConfigured(commandText) {
+    async function triggerWebhookIfConfigured(commandText, actionType = "command", queryValue = "") {
       const url = (settings.webhookUrl || "").trim();
       if (!url) return;
       try {
         await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ command: commandText, source: "v2.3", timestamp: Date.now() })
+          body: JSON.stringify({
+            command: commandText,
+            action: actionType,
+            query: queryValue,
+            source: "v2.4",
+            timestamp: Date.now()
+          })
         });
       } catch (e) {}
     }
@@ -367,33 +374,46 @@
       const text = rawText.trim();
       const lower = text.toLowerCase();
 
-      // 1. YouTube search (exact words/alphabets given by user)
+      if (/(स्टेटस|status|जांच|check)/i.test(lower) && /(कनेक्शन|api|webhook|सिस्टम|सेटिंग|सब)/i.test(lower)) {
+        const hasKey = Boolean((settings.apiKey || "").trim());
+        const hasWebhook = Boolean((settings.webhookUrl || "").trim());
+        const diag =
+          `जांच रिपोर्ट (v2.4):\n` +
+          `• API Key: ${hasKey ? "सेट है" : "सेट नहीं है"}\n` +
+          `• Model: ${settings.modelName || defaults.modelName}\n` +
+          `• Webhook (बैकग्राउंड सिग्नल): ${hasWebhook ? "जुड़ा है" : "सेट नहीं है"}`;
+        addMsg(diag, "bot");
+        speak("जांच रिपोर्ट स्क्रीन पर दिख रही है।");
+        return true;
+      }
+
       const ytQuery = extractPlatformQuery(text, /youtube|यूट्यूब|यूटूब/);
       if (ytQuery) {
         const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(ytQuery)}`;
         const reply = `YouTube पर "${ytQuery}" सर्च कर रहा हूँ।`;
         addMsg(reply, "bot");
         speak(reply);
+        triggerWebhookIfConfigured(text, "youtube_search", ytQuery);
         window.open(url, "_blank", "noopener,noreferrer");
         return true;
       }
 
-      // 2. Play Store search / download query (exact game/app/alphabets given by user)
       const psQuery = extractPlatformQuery(text, /play\s*store|प्ले\s*स्टोर|प्लेस्टोर/);
       if (psQuery) {
         const url = `https://play.google.com/store/search?q=${encodeURIComponent(psQuery)}&c=apps`;
         const reply = `Play Store पर "${psQuery}" सर्च कर रहा हूँ।`;
         addMsg(reply, "bot");
         speak(reply);
+        triggerWebhookIfConfigured(text, "playstore_search", psQuery);
         window.open(url, "_blank", "noopener,noreferrer");
         return true;
       }
 
-      // 3. Open platforms only when explicitly commanded
       if (/youtube|यूट्यूब|यूटूब/i.test(lower) && /(खोलो|ओपन|open|चलाओ)/i.test(lower)) {
         const reply = "YouTube खोल रहा हूँ।";
         addMsg(reply, "bot");
         speak(reply);
+        triggerWebhookIfConfigured(text, "open_youtube", "");
         window.open("https://www.youtube.com", "_blank", "noopener,noreferrer");
         return true;
       }
@@ -402,6 +422,7 @@
         const reply = "Play Store खोल रहा हूँ।";
         addMsg(reply, "bot");
         speak(reply);
+        triggerWebhookIfConfigured(text, "open_playstore", "");
         window.open("https://play.google.com/store", "_blank", "noopener,noreferrer");
         return true;
       }
@@ -410,6 +431,7 @@
         const reply = "Instagram खोल रहा हूँ।";
         addMsg(reply, "bot");
         speak(reply);
+        triggerWebhookIfConfigured(text, "open_instagram", "");
         window.open("https://www.instagram.com", "_blank", "noopener,noreferrer");
         return true;
       }
@@ -418,6 +440,7 @@
         const reply = "Facebook खोल रहा हूँ।";
         addMsg(reply, "bot");
         speak(reply);
+        triggerWebhookIfConfigured(text, "open_facebook", "");
         window.open("https://www.facebook.com", "_blank", "noopener,noreferrer");
         return true;
       }
@@ -426,6 +449,7 @@
         const reply = "WhatsApp खोल रहा हूँ।";
         addMsg(reply, "bot");
         speak(reply);
+        triggerWebhookIfConfigured(text, "open_whatsapp", "");
         window.open("https://web.whatsapp.com", "_blank", "noopener,noreferrer");
         return true;
       }
@@ -434,6 +458,7 @@
         const reply = "Google Maps खोल रहा हूँ।";
         addMsg(reply, "bot");
         speak(reply);
+        triggerWebhookIfConfigured(text, "open_maps", "");
         window.open("https://maps.google.com", "_blank", "noopener,noreferrer");
         return true;
       }
@@ -442,11 +467,11 @@
         const reply = "Google खोल रहा हूँ।";
         addMsg(reply, "bot");
         speak(reply);
+        triggerWebhookIfConfigured(text, "open_google", "");
         window.open("https://www.google.com", "_blank", "noopener,noreferrer");
         return true;
       }
 
-      // 4. Time query
       if (lower.includes("समय") || lower.includes("time") || lower.includes("कितने बजे")) {
         const now = new Date().toLocaleTimeString("hi-IN", { hour: "2-digit", minute: "2-digit" });
         const reply = `अभी समय ${now} हुआ है।`;
@@ -464,13 +489,13 @@
       const model = (settings.modelName || defaults.modelName).trim();
 
       if (!key) {
-        const msg = "API Key सेट नहीं है। ऊपर '⚙️ सेटिंग्स' में अपनी Groq API Key डालकर सेव करें।";
+        const msg = "API Key सेट नहीं है। ऊपर '⚙️ सेटिंग्स' में अपनी API Key डालकर सेव करें।";
         addMsg(msg, "bot");
         speak(msg);
         return;
       }
 
-      setStatus("AI से जवाब आ रहा है...");
+      setStatus("AI से तुरंत जवाब आ रहा है...");
       try {
         const res = await fetch(endpoint, {
           method: "POST",
@@ -483,11 +508,11 @@
             messages: [
               {
                 role: "system",
-                content: "आप एक अनुशासित AI असिस्टेंट हैं। उपयोगकर्ता जब तक कोई कमांड या सवाल न दे, तब तक अपने-आप कुछ न करें और उपयोगकर्ता द्वारा दिए गए कमांड/शब्दों का ही स्पष्ट व संक्षिप्त पालन करें।"
+                content: "आप एक तेज़, सटीक और मददगार AI असिस्टेंट हैं। उपयोगकर्ता जब तक कोई कमांड या सवाल न दे, तब तक अपने-आप कुछ न करें और उपयोगकर्ता के प्रश्न/निर्देश का स्पष्ट व उपयोगी उत्तर दें।"
               },
               { role: "user", content: promptText }
             ],
-            temperature: 0.5
+            temperature: 0.6
           })
         });
 
@@ -523,7 +548,7 @@
 
       addMsg(text, "user");
       textInput.value = "";
-      triggerWebhookIfConfigured(text);
+      triggerWebhookIfConfigured(text, "input", "");
 
       const handledLocally = handleCommand(text);
       if (!handledLocally) {
@@ -536,7 +561,6 @@
       if (e.key === "Enter") handleInput(textInput.value);
     });
 
-    // Voice recognition (starts strictly when user presses mic button)
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition = null;
     let isListening = false;
